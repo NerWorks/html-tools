@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>텍스트↔유니코드</title>
+	<style>
+:root{--bg:#f6f7f9;--paper:#fff;--line:#e2e6ec;--text:#19212e;--muted:#707b8a;--accent:#285acb;--green:#18754e;--soft:#edf3ff;color-scheme:light}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:14px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans KR","Malgun Gothic",sans-serif}
+button,select,input{font:inherit}
+button,.button{cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:7px;white-space:nowrap;border:1px solid var(--line);background:white;color:var(--text);border-radius:7px;padding:9px 13px;font-weight:600;text-decoration:none}
+button:hover,.button:hover{background:#f3f6fb}
+button:focus-visible,input:focus-visible,.button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+button:disabled{opacity:.45;cursor:not-allowed}
+svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
+.primary{background:var(--accent);border-color:var(--accent);color:white}
+.primary:hover{background:#204db5}
+.shell{width:90%;margin:0 auto;padding:0}
+header{background:var(--paper);border-bottom:1px solid var(--line)}
+header .shell{height:66px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.brand{display:flex;align-items:center;gap:11px;font-weight:750;font-size:18px;letter-spacing:-.5px;margin:0;line-height:1.3}
+.brand-icon{background:var(--accent);color:white;width:34px;height:34px;display:grid;place-items:center;border-radius:9px;flex-shrink:0}
+.brand-icon svg{width:22px;height:22px}
+.demo-tag{font-size:11px;color:#687586;border:1px solid var(--line);border-radius:5px;padding:4px 8px;white-space:nowrap}
+.main{padding-top:26px;padding-bottom:36px}
+.intro{margin:0 0 18px}
+.muted{color:var(--muted)}
+.small{font-size:12px}
+.panel{background:var(--paper);border:1px solid var(--line);border-radius:12px;overflow:hidden;width:100%}
+@media(max-width:720px){.main{padding-top:18px}.brand{font-size:17px}}
+
+button,textarea{font:inherit}
+textarea{display:block;width:100%;min-width:0;margin:0;padding:12px;border:1px solid var(--line);border-radius:7px;background:var(--paper);color:var(--text);font:14px/1.6 ui-monospace,SFMono-Regular,Consolas,"Malgun Gothic",monospace}
+textarea[readonly]{background:#f8faff}
+textarea::placeholder{color:var(--muted);opacity:1}
+textarea:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.panel-head{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;padding:15px 19px;border-bottom:1px solid var(--line)}
+.panel-title{font-size:16px;font-weight:700;margin:0;letter-spacing:-.3px}
+.panel-body{padding:20px}
+.panel+.panel{margin-top:18px}
+@media(max-width:720px){.panel-head{padding:12px}.panel-body{padding:12px}}
+textarea{resize:none}
+.fields{display:grid;gap:10px}
+
+</style>
+</head>
+<body>
+<header>
+    <div class="shell">
+        <h1 class="brand"><span class="brand-icon"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 7h16m-4-4 4 4-4 4M20 17H4m4-4-4 4 4 4"/></svg></span>텍스트↔유니코드</h1>
+    </div>
+</header>
+<main class="shell main">
+    <section class="panel">
+        <div class="panel-head"><h2 class="panel-title">텍스트를 유니코드로 변환</h2></div>
+        <div class="panel-body fields">
+            <textarea id="textInput" rows="4" placeholder="여기에 텍스트를 입력하세요"></textarea>
+            <textarea id="unicodeOutput" rows="4" readonly placeholder="유니코드 값이 여기에 표시됩니다"></textarea>
+        </div>
+    </section>
+    <section class="panel">
+        <div class="panel-head"><h2 class="panel-title">유니코드를 텍스트로 변환</h2></div>
+        <div class="panel-body fields">
+            <textarea id="unicodeInput" rows="4" placeholder="여기에 유니코드 값을 입력하세요 (\\uXXXX 형식)"></textarea>
+            <textarea id="textOutput" rows="4" readonly placeholder="텍스트가 여기에 표시됩니다"></textarea>
+        </div>
+    </section>
+</main>
+    
+<script>
+		// 텍스트를 유니코드로 변환하는 함수
+		function convertTextToUnicode() {
+			let text = document.getElementById('textInput').value;
+			let unicodeArray = [];
+
+			// 텍스트의 각 문자를 유니코드 포인트로 변환
+			for (let char of text) {
+				let codePoint = char.codePointAt(0).toString(16).toUpperCase();
+				unicodeArray.push("\\u" + ("0000" + codePoint).slice(-4)); // \uXXXX 형식으로 변환
+			}
+
+			document.getElementById('unicodeOutput').value = unicodeArray.join("");
+		}
+
+		// 유니코드를 텍스트로 변환하는 함수
+		function convertUnicodeToText() {
+			let unicodeInput = document.getElementById('unicodeInput').value;
+
+			// 유니코드 입력 (\uXXXX)에서 \uXXXX 형식으로 변환된 문자열을 정규식으로 찾기
+			let text = unicodeInput.replace(/\\u[\dA-Fa-f]{4}/g, function(match) {
+				return String.fromCodePoint(parseInt(match.replace("\\u", ""), 16));
+			});
+
+			document.getElementById('textOutput').value = text;
+		}
+
+		// 실시간 변환 이벤트 등록
+		document.getElementById('textInput').addEventListener('input', convertTextToUnicode);
+		document.getElementById('unicodeInput').addEventListener('input', convertUnicodeToText);
+	</script>
+
+</body>
+</html>

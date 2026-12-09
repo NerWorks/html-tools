@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>문자열 자동 변환기</title>
+<style>
+:root{--bg:#f6f7f9;--paper:#fff;--line:#e2e6ec;--text:#19212e;--muted:#707b8a;--accent:#285acb;--green:#18754e;--soft:#edf3ff;color-scheme:light}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:14px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans KR","Malgun Gothic",sans-serif}
+button,select,input{font:inherit}
+button,.button{cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:7px;white-space:nowrap;border:1px solid var(--line);background:white;color:var(--text);border-radius:7px;padding:9px 13px;font-weight:600;text-decoration:none}
+button:hover,.button:hover{background:#f3f6fb}
+button:focus-visible,input:focus-visible,.button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+button:disabled{opacity:.45;cursor:not-allowed}
+svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
+.primary{background:var(--accent);border-color:var(--accent);color:white}
+.primary:hover{background:#204db5}
+.shell{width:90%;margin:0 auto;padding:0}
+header{background:var(--paper);border-bottom:1px solid var(--line)}
+header .shell{height:66px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.brand{display:flex;align-items:center;gap:11px;font-weight:750;font-size:18px;letter-spacing:-.5px;margin:0;line-height:1.3}
+.brand-icon{background:var(--accent);color:white;width:34px;height:34px;display:grid;place-items:center;border-radius:9px;flex-shrink:0}
+.brand-icon svg{width:22px;height:22px}
+.demo-tag{font-size:11px;color:#687586;border:1px solid var(--line);border-radius:5px;padding:4px 8px;white-space:nowrap}
+.main{padding-top:26px;padding-bottom:36px}
+.intro{margin:0 0 18px}
+.muted{color:var(--muted)}
+.small{font-size:12px}
+.panel{background:var(--paper);border:1px solid var(--line);border-radius:12px;overflow:hidden;width:100%}
+@media(max-width:720px){.main{padding-top:18px}.brand{font-size:17px}}
+
+button,textarea{font:inherit}
+textarea{display:block;width:100%;min-width:0;margin:0;padding:12px;border:1px solid var(--line);border-radius:7px;background:var(--paper);color:var(--text);font:14px/1.6 ui-monospace,SFMono-Regular,Consolas,"Malgun Gothic",monospace}
+textarea[readonly]{background:#f8faff}
+textarea::placeholder{color:var(--muted);opacity:1}
+textarea:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.panel-head{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;padding:15px 19px;border-bottom:1px solid var(--line)}
+.panel-title{font-size:16px;font-weight:700;margin:0;letter-spacing:-.3px}
+.panel-body{padding:20px}
+.panel+.panel{margin-top:18px}
+@media(max-width:720px){.panel-head{padding:12px}.panel-body{padding:12px}}
+textarea{height:200px;resize:vertical}
+.option{display:flex;align-items:center;gap:7px;color:var(--text);cursor:pointer;font-weight:600}
+.option input{width:16px;height:16px;margin:0;accent-color:var(--accent);cursor:pointer;flex-shrink:0}
+.actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.message{color:var(--green);font-size:12px;margin-top:10px}
+.message:empty{display:none}
+@media(max-width:720px){.actions{width:100%;gap:6px}.actions button{font-size:12px;padding:7px 10px;white-space:normal}.option{font-size:12px}}
+
+</style>
+</head>
+<body>
+<header>
+    <div class="shell">
+        <h1 class="brand"><span class="brand-icon"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8 4H5v16h3m8-16h3v16h-3M10 8l-2 4m6-4-2 4"/></svg></span>문자열 변환('', 추가)</h1>
+    </div>
+</header>
+<main class="shell main">
+    <section class="panel">
+        <div class="panel-head">
+            <label class="panel-title" for="inputText">입력</label>
+            <label class="option"><input type="checkbox" id="splitComma"> 쉼표(,)로 구분된 입력</label>
+        </div>
+        <div class="panel-body">
+            <textarea id="inputText" placeholder="UT0103&#10;UT0104&#10;UT0105"></textarea>
+        </div>
+    </section>
+    <section class="panel">
+        <div class="panel-head">
+            <label class="panel-title" for="outputText">결과</label>
+            <div class="actions">
+                <button class="primary" onclick="convertText()">변환하기</button>
+                <button onclick="convertText(true)">변환하기 - 줄내림 제거</button>
+                <button onclick="copyText()"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg>결과 복사</button>
+            </div>
+        </div>
+        <div class="panel-body">
+            <textarea id="outputText" readonly></textarea>
+            <div class="message" id="message"></div>
+        </div>
+    </section>
+</main>
+<script>
+function convertText(removeNewlines = false) {
+	const input = document.getElementById("inputText").value;
+	
+	const splitComma = document.getElementById("splitComma").checked;
+	const lines = input
+		.split(splitComma ? /[,\r\n]+/ : /\r\n|\r|\n/)
+		.map(line => line.trim())
+		.filter(line => line !== "");
+
+	const result = lines.map((line, index) => {
+		if (index === lines.length - 1) {
+			return `'${line}'`;  // 마지막 줄은 , 제외
+		}
+		return `'${line}',`;
+	});
+
+	document.getElementById("outputText").value = result.join(removeNewlines ? "" : "\n");
+	document.getElementById("message").innerText = "";
+}
+
+function copyText() {
+	const output = document.getElementById("outputText");
+	
+	if (!output.value) {
+		alert("복사할 내용이 없습니다.");
+		return;
+	}
+
+	navigator.clipboard.writeText(output.value).then(() => {
+		document.getElementById("message").innerText = "✅ 복사되었습니다!";
+	}).catch(() => {
+		alert("복사에 실패했습니다.");
+	});
+}
+</script>
+
+</body>
+</html>
