@@ -5,6 +5,8 @@
 1. 이미지 파일 용량 압축 https://nerworks.github.io/html-tools/image_compressor.html
 2. 비밀번호 생성기 https://nerworks.github.io/html-tools/password_generator.html
 3. 메모 계산기(calcNote) https://nerworks.github.io/html-tools/calcnote.html
+4. 문자열 변환 https://nerworks.github.io/html-tools/string_formatter.html
+5. 유니코드 변환 https://nerworks.github.io/html-tools/unicode_converter.html
 
 ## 이용 안내
 - 모든 도구 및 프로그램은 무료로 제공됩니다.
