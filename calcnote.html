@@ -6,48 +6,71 @@
     <meta name="description" content="calcNote Windows 버전 다운로드">
     <title>calcNote - 다운로드</title>
     <style>
-        :root { color-scheme: light dark; --bg:#f5f6f8; --surface:#fff; --text:#20252e; --muted:#646d7a; --border:#e1e5eb; --accent:#2459bf; --button:#2459bf; --notice:#f7f8fa; }
-        * { box-sizing:border-box; }
-        body { margin:0; background:var(--bg); color:var(--text); font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Apple SD Gothic Neo","Malgun Gothic",sans-serif; line-height:1.7; word-break:keep-all; }
-        main { width:min(100% - 32px, 640px); margin:clamp(24px,8vh,80px) auto; }
-        .panel { background:var(--surface); border:1px solid var(--border); border-radius:16px; padding:clamp(24px,5vw,40px); box-shadow:0 8px 28px #00000008; }
-        .eyebrow { font-size:12px; font-weight:700; letter-spacing:.12em; color:var(--muted); }
-        h1 { font-size:clamp(34px,7vw,46px); line-height:1.15; letter-spacing:-.04em; margin:10px 0 12px; }
-        .description { margin:0; font-size:16px; }
-        .download { margin:28px 0; padding:22px 0; border-top:1px solid var(--border); border-bottom:1px solid var(--border); }
-        .version { font-size:15px; font-weight:700; margin:0 0 12px; }
-        .button { display:flex; align-items:center; justify-content:center; gap:10px; background:var(--button); color:#fff; border-radius:9px; padding:14px 20px; text-decoration:none; font-weight:700; transition:filter .15s; }
-        .button:hover { filter:brightness(1.12); }
-        .button:focus-visible { outline:3px solid var(--accent); outline-offset:4px; }
-        .file { margin:10px 0 0; text-align:center; color:var(--muted); font-size:12px; overflow-wrap:anywhere; }
-        h2 { font-size:16px; margin:0 0 10px; }
-        .notice { background:var(--notice); border:1px solid var(--border); border-radius:10px; padding:18px; }
-        ul { padding-left:19px; margin:0; font-size:14px; color:var(--muted); }
-        li+li { margin-top:7px; }
-        @media (prefers-color-scheme:dark) { :root { --bg:#111318; --surface:#1b1e25; --text:#eef0f4; --muted:#b2bac7; --border:#363c47; --accent:#90b7ff; --button:#285fc9; --notice:#20242c; } }
-        @media (prefers-reduced-motion:reduce) { .button { transition:none; } }
+:root{--bg:#f6f7f9;--paper:#fff;--line:#e2e6ec;--text:#19212e;--muted:#707b8a;--accent:#285acb;--green:#18754e;--soft:#edf3ff;color-scheme:light}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:14px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans KR","Malgun Gothic",sans-serif}
+button,select,input{font:inherit}
+button,.button{cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:7px;white-space:nowrap;border:1px solid var(--line);background:white;color:var(--text);border-radius:7px;padding:9px 13px;font-weight:600;text-decoration:none}
+button:hover,.button:hover{background:#f3f6fb}
+button:focus-visible,input:focus-visible,.button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+button:disabled{opacity:.45;cursor:not-allowed}
+svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
+.primary{background:var(--accent);border-color:var(--accent);color:white}
+.primary:hover{background:#204db5}
+.shell{max-width:776px;margin:0 auto;padding:0 28px}
+header{background:var(--paper);border-bottom:1px solid var(--line)}
+header .shell{height:66px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.brand{display:flex;align-items:center;gap:11px;font-weight:750;font-size:18px;letter-spacing:-.5px;margin:0;line-height:1.3}
+.brand-icon{background:var(--accent);color:white;width:34px;height:34px;display:grid;place-items:center;border-radius:9px;flex-shrink:0}
+.brand-icon svg{width:22px;height:22px}
+.demo-tag{font-size:11px;color:#687586;border:1px solid var(--line);border-radius:5px;padding:4px 8px;white-space:nowrap}
+.main{padding-top:26px;padding-bottom:36px}
+.intro{margin:0 0 18px}
+.muted{color:var(--muted)}
+.small{font-size:12px}
+.panel{background:var(--paper);border:1px solid var(--line);border-radius:12px;overflow:hidden;max-width:720px}
+@media(max-width:720px){.shell{padding-left:14px;padding-right:14px}.main{padding-top:18px}.brand{font-size:17px}}
+
+body{word-break:keep-all}
+.description{max-width:720px;margin:0;color:var(--muted)}
+.download{padding:20px}
+.version{font-size:16px;font-weight:700;margin:0 0 12px}
+.download-area{padding:20px 12px;background:#f8faff;border:1px solid var(--line);border-radius:9px;text-align:center}
+.download .button{max-width:100%;white-space:normal}
+.file{margin:10px 0 0;text-align:center;color:var(--muted);font-size:12px;overflow-wrap:anywhere}
+.notice{margin-top:18px}
+.notice h2{font-size:16px;font-weight:700;margin:0;padding:15px 19px;border-bottom:1px solid var(--line)}
+.notice ul{margin:0;padding:16px 20px 18px 39px;color:var(--muted)}
+.notice li+li{margin-top:7px}
+@media(max-width:720px){.download{padding:12px}.download-area{padding:16px 10px}.notice h2{padding:12px}.notice ul{padding:12px 14px 14px 31px}}
     </style>
 </head>
 <body>
-    <main>
-        <article class="panel">
-            <header>
-                <div class="eyebrow">DOWNLOAD</div>
-                <h1>calcNote</h1>
+    <header>
+        <div class="shell">
+            <h1 class="brand"><span class="brand-icon"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 11h2m4 0h2m-8 4h2m4 0h2m-8 3h2m4 0h2"/></svg></span>calcNote</h1>
+            <span class="demo-tag">DOWNLOAD</span>
+        </div>
+    </header>
+    <main class="shell main">
+        <article>
+            <div class="intro">
                 <p class="description">메모하듯 숫자와 수식을 입력하면 계산 결과를 바로 확인할 수 있는 계산 노트 프로그램입니다. 왼쪽에 입력한 내용은 위에서 아래 순서로 계산되며, 오른쪽에 결과가 자동으로 표시됩니다.</p>
-            </header>
-            <section class="download" aria-label="프로그램 다운로드">
+            </div>
+            <section class="download panel" aria-label="프로그램 다운로드">
                 <p class="version">v1.1.0 · Windows 64비트</p>
-                <a class="button" href="./attachFile/calcNote_Setup_1.1.0_Win64.zip" download>
+                <div class="download-area">
+                <a class="button primary" href="./attachFile/calcNote_Setup_1.1.0_Win64.zip" download>
                     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-4"/></svg>
                     Windows용 다운로드 (ZIP)
                 </a>
                 <p class="file">calcNote_Setup_1.1.0_Win64.zip</p>
+                </div>
             </section>
-            <section class="notice" aria-labelledby="notice-title">
+            <section class="notice panel" aria-labelledby="notice-title">
                 <h2 id="notice-title">주의사항</h2>
                 <ul>
-                    <li>Windows 64비트용 설치 파일입니다.</li>
+                    <li>Windows 64비트용 설치 파일입니다. macOS용이 아닙니다.</li>
                     <li>다운로드한 ZIP 파일의 압축을 모두 해제한 후 설치 파일을 실행하세요.</li>
                     <li>Windows 보안 경고가 표시될 경우 파일의 출처와 안전성을 확인한 후 설치하세요.</li>
                     <li>중요한 계산에는 결과를 별도로 확인한 후 사용하세요.</li>
