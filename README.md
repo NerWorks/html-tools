@@ -2,9 +2,9 @@
 일상생활과 업무에 활용할 수 있는 간단한 웹 도구 및 프로그램 모음입니다. 모든 도구는 생성형 AI를 활용하여 제작되었습니다.
 
 ## 제공 도구
-1. [이미지 파일 용량 압축](https://nerworks.github.io/html-tools/image_compressor.html)
-2. [비밀번호 생성기](https://nerworks.github.io/html-tools/pw.html)
-3. [메모 계산기 (calcNote)](https://nerworks.github.io/html-tools/calcnote.html)
+1. 이미지 파일 용량 압축 https://nerworks.github.io/html-tools/image_compressor.html
+2. 비밀번호 생성기 https://nerworks.github.io/html-tools/pw.html
+3. 메모 계산기(calcNote) https://nerworks.github.io/html-tools/calcnote.html
 
 ## 이용 안내
 - 모든 도구 및 프로그램은 무료로 제공됩니다.
