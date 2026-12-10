@@ -1,0 +1,830 @@
+<!DOCTYPE html>
+<html lang="ko" class="h-full bg-gray-950">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CSS 문법 및 중복 선택자 검사기</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600;700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- CodeMirror 5 CSS & JS -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.13/codemirror.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.13/theme/dracula.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.13/codemirror.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.13/mode/css/css.min.js"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['Fira Code', 'Consolas', 'monospace'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #090d16;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #1f293d;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #334155;
+        }
+
+        /* CodeMirror Editor Styling Overrides */
+        .CodeMirror {
+            height: 100% !important;
+            font-family: 'Fira Code', 'Consolas', monospace !important;
+            font-size: 13px !important;
+            background-color: #030712 !important;
+            color: #f3f4f6 !important;
+        }
+        .CodeMirror-gutters {
+            background-color: #090d16 !important;
+            border-right: 1px solid #1e293b !important;
+        }
+        .CodeMirror-linenumber {
+            color: #475569 !important;
+            padding: 0 8px !important;
+        }
+        .CodeMirror-activeline-background {
+            background-color: rgba(99, 102, 241, 0.1) !important;
+        }
+
+        /* Syntax Color Customization */
+        .cm-s-dracula .cm-qualifier { color: #c084fc !important; font-weight: 600; } /* .class -> Purple */
+        .cm-s-dracula .cm-tag { color: #2dd4bf !important; font-weight: 600; }       /* tag (table, div) -> Teal */
+        .cm-s-dracula .cm-builtin { color: #fb923c !important; font-weight: 600; }   /* #id -> Orange */
+        .cm-s-dracula .cm-string-2 { color: #fb923c !important; font-weight: 600; }  /* #id alternative token */
+        .cm-s-dracula .cm-property { color: #93c5fd !important; }                    /* property -> Soft Blue */
+        .cm-s-dracula .cm-number, 
+        .cm-s-dracula .cm-atom, 
+        .cm-s-dracula .cm-keyword { color: #fde047 !important; }                     /* value/unit -> Yellow */
+        .cm-s-dracula .cm-comment { color: #64748b !important; font-style: italic; }
+
+        /* Jump Line Highlight Effect */
+        .highlight-jump {
+            background-color: rgba(234, 179, 8, 0.35) !important;
+            transition: background-color 1.5s ease-out;
+        }
+    </style>
+</head>
+<body class="h-full bg-gray-950 text-gray-100 font-sans flex flex-col overflow-hidden select-none">
+
+    <header class="h-16 border-b border-gray-800 bg-gray-900/90 px-6 flex items-center justify-between shrink-0 z-20">
+        <div class="flex items-center space-x-3">
+            <div class="p-2 bg-indigo-600 rounded-lg text-white shadow-lg shadow-indigo-600/30">
+                <i class="fa-solid fa-code text-lg"></i>
+            </div>
+            <div>
+                <h1 class="text-base sm:text-lg font-bold bg-clip-text text-transparent bg-gradient-to-r from-indigo-400 via-purple-400 to-pink-400">
+                    CSS Inspector & Syntax Validator
+                </h1>
+                <p class="text-[11px] text-gray-400 hidden sm:block">태그/클래스/ID 전체 중복 검출 및 구문 오류 분석기</p>
+            </div>
+        </div>
+        
+        <div class="flex items-center gap-2 sm:gap-3">
+            <label class="cursor-pointer bg-gray-800 hover:bg-gray-700 text-gray-200 px-3 py-1.5 rounded-lg text-xs font-medium transition flex items-center gap-2 border border-gray-700">
+                <i class="fa-solid fa-file-arrow-up text-indigo-400"></i>
+                <span class="hidden sm:inline">.css 파일 업로드</span>
+                <span class="sm:hidden">파일</span>
+                <input type="file" id="fileInput" accept=".css" class="hidden">
+            </label>
+            <button id="loadSampleBtn" class="bg-gray-800 hover:bg-gray-700 text-gray-200 px-3 py-1.5 rounded-lg text-xs font-medium transition flex items-center gap-1.5 border border-gray-700">
+                <i class="fa-solid fa-flask text-amber-400"></i>
+                <span>샘플 테스트</span>
+            </button>
+            <button id="analyzeBtn" class="bg-indigo-600 hover:bg-indigo-500 text-white px-4 py-1.5 rounded-lg text-xs font-semibold transition flex items-center gap-1.5 shadow-md shadow-indigo-600/30">
+                <i class="fa-solid fa-magnifying-glass"></i>
+                <span>검사 실행</span>
+            </button>
+        </div>
+    </header>
+
+    <main class="flex-1 grid grid-cols-1 lg:grid-cols-12 gap-4 p-4 min-h-0 overflow-hidden">
+        
+        <!-- Left Section: CodeMirror Editor Section -->
+        <section class="lg:col-span-6 flex flex-col bg-gray-900 rounded-xl border border-gray-800 overflow-hidden relative shadow-2xl min-h-0">
+            
+            <!-- Editor Top Bar -->
+            <div class="bg-gray-900 px-4 py-2.5 border-b border-gray-800 flex justify-between items-center shrink-0 z-10">
+                <div class="flex items-center gap-2 flex-wrap">
+                    <span class="text-xs font-semibold text-gray-300 flex items-center gap-1.5">
+                        <i class="fa-solid fa-file-code text-indigo-400"></i>
+                        CSS 소스 에디터
+                    </span>
+                    <div class="flex items-center gap-1.5 text-[10px]">
+                        <span class="bg-purple-950/80 text-purple-300 border border-purple-800/60 px-2 py-0.5 rounded-full">.클래스</span>
+                        <span class="bg-teal-950/80 text-teal-300 border border-teal-800/60 px-2 py-0.5 rounded-full">태그</span>
+                        <span class="bg-orange-950/80 text-orange-300 border border-orange-800/60 px-2 py-0.5 rounded-full">#ID</span>
+                    </div>
+                </div>
+                
+                <div class="flex items-center gap-3 text-xs text-gray-400">
+                    <span id="lineCountText" class="font-mono text-[11px]">0줄</span>
+                    <span id="charCountText" class="font-mono text-[11px] hidden sm:inline">0자</span>
+                    <button id="copyBtn" class="hover:text-indigo-400 transition" title="복사">
+                        <i class="fa-regular fa-copy"></i>
+                    </button>
+                    <button id="clearBtn" class="hover:text-red-400 transition" title="초기화">
+                        <i class="fa-solid fa-trash-can"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Drag & Drop Overlay Zone -->
+            <div id="dropZoneOverlay" class="absolute inset-0 bg-indigo-950/95 border-2 border-dashed border-indigo-400 rounded-xl z-40 flex flex-col items-center justify-center gap-3 transition-opacity duration-200 opacity-0 pointer-events-none">
+                <div class="w-16 h-16 rounded-full bg-indigo-600/30 border border-indigo-400 flex items-center justify-center text-indigo-300 text-3xl animate-bounce shadow-xl">
+                    <i class="fa-solid fa-cloud-arrow-up"></i>
+                </div>
+                <p class="text-base font-semibold text-indigo-100">CSS 파일을 이곳에 끌어다 놓으세요</p>
+                <p class="text-xs text-indigo-300">자동으로 로드되어 바로 검출이 시작됩니다</p>
+            </div>
+
+            <!-- CodeMirror Editor Textarea Container -->
+            <div class="flex-1 w-full h-full min-h-0 bg-gray-950 relative overflow-hidden">
+                <textarea id="codeEditor"></textarea>
+            </div>
+        </section>
+
+        <!-- Right Section: Analysis Dashboard -->
+        <section class="lg:col-span-6 flex flex-col gap-3 min-h-0">
+            
+            <!-- Stats Grid -->
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 shrink-0">
+                <div class="bg-gray-900 border border-gray-800 p-3 rounded-xl flex flex-col justify-between shadow-md">
+                    <span class="text-[11px] font-medium text-gray-400">총 검사 문제</span>
+                    <span id="statTotal" class="text-2xl font-extrabold text-gray-100 mt-0.5">0</span>
+                </div>
+                <div class="bg-gray-900 border border-gray-800 p-3 rounded-xl flex flex-col justify-between shadow-md">
+                    <span class="text-[11px] font-medium text-purple-400">중복 선택자/클래스</span>
+                    <span id="statDuplicates" class="text-2xl font-extrabold text-purple-400 mt-0.5">0</span>
+                </div>
+                <div class="bg-gray-900 border border-gray-800 p-3 rounded-xl flex flex-col justify-between shadow-md">
+                    <span class="text-[11px] font-medium text-red-400">문법 오류 (Syntax)</span>
+                    <span id="statSyntax" class="text-2xl font-extrabold text-red-400 mt-0.5">0</span>
+                </div>
+                <div class="bg-gray-900 border border-gray-800 p-3 rounded-xl flex flex-col justify-between shadow-md">
+                    <span class="text-[11px] font-medium text-amber-400">경고 및 참고</span>
+                    <span id="statWarnings" class="text-2xl font-extrabold text-amber-400 mt-0.5">0</span>
+                </div>
+            </div>
+
+            <!-- Report List Panel -->
+            <div class="bg-gray-900 rounded-xl border border-gray-800 flex-1 flex flex-col min-h-0 overflow-hidden shadow-2xl">
+                
+                <!-- Filter Tabs & Sort Control -->
+                <div class="bg-gray-900 px-4 py-2.5 border-b border-gray-800 flex flex-wrap justify-between items-center gap-2 shrink-0">
+                    <div class="flex space-x-1 bg-gray-950 p-1 rounded-lg border border-gray-800">
+                        <button id="tabAll" class="tab-btn px-2.5 py-1 rounded-md text-xs font-semibold bg-indigo-600 text-white transition">전체</button>
+                        <button id="tabDuplicates" class="tab-btn px-2.5 py-1 rounded-md text-xs font-semibold text-gray-400 hover:text-white transition">중복 선택자</button>
+                        <button id="tabSyntax" class="tab-btn px-2.5 py-1 rounded-md text-xs font-semibold text-gray-400 hover:text-white transition">문법 오류</button>
+                        <button id="tabWarnings" class="tab-btn px-2.5 py-1 rounded-md text-xs font-semibold text-gray-400 hover:text-white transition">경고</button>
+                    </div>
+
+                    <div class="flex items-center gap-3">
+                        <div class="flex items-center gap-1.5 bg-gray-950 border border-gray-800 px-2.5 py-1 rounded-lg">
+                            <i class="fa-solid fa-arrow-down-a-z text-indigo-400 text-xs"></i>
+                            <span class="text-[11px] text-gray-400 font-medium">정렬:</span>
+                            <select id="sortSelect" class="bg-transparent text-xs text-gray-200 font-medium focus:outline-none cursor-pointer">
+                                <option value="selector" class="bg-gray-900 text-gray-200">중복 클래스/선택자별</option>
+                                <option value="line" class="bg-gray-900 text-gray-200">줄 번호순</option>
+                            </select>
+                        </div>
+                        <span id="statusInfoText" class="text-xs text-gray-400 font-medium hidden sm:inline">검사 준비됨</span>
+                    </div>
+                </div>
+
+                <!-- Scrollable Results -->
+                <div id="resultsList" class="flex-1 p-4 overflow-y-auto space-y-3 min-h-0">
+                    <div id="emptyState" class="h-full flex flex-col items-center justify-center text-center p-6 text-gray-500">
+                        <div class="w-14 h-14 mb-3 rounded-2xl bg-gray-950 border border-gray-800 flex items-center justify-center text-indigo-400 text-2xl shadow-inner">
+                            <i class="fa-solid fa-list-check"></i>
+                        </div>
+                        <h3 class="text-sm font-semibold text-gray-300">CSS 검사를 실행하세요</h3>
+                        <p class="text-xs text-gray-400 mt-1 max-w-xs leading-relaxed">
+                            좌측 영역에 코드를 작성하시거나 파일 업로드/샘플 버튼을 누르시면 중복 선택자와 문법 오류를 정밀 분석합니다.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Notification Toast Modal -->
+    <div id="toastMessage" class="fixed bottom-6 right-6 bg-indigo-600 text-white text-xs font-medium px-4 py-2.5 rounded-lg shadow-xl border border-indigo-400/30 transform translate-y-20 opacity-0 transition-all duration-300 z-50 flex items-center gap-2 pointer-events-none">
+        <i class="fa-solid fa-circle-check"></i>
+        <span id="toastText">메시지</span>
+    </div>
+
+    <script>
+        let editor = null;
+        let analysisResults = [];
+        let activeFilter = 'all';
+        let currentSort = 'selector'; // 기본 정렬: 중복 클래스/선택자별
+
+        const sampleCSS = `/* 샘플 CSS - 선택자 중복 및 문법 검사 테스트 */
+
+table {
+  border-spacing: 0;
+  width: 100%;
+}
+
+.btn {
+  background-color: #4f46e5;
+  color: #ffffff;
+  padding: 8px 16px;
+  border-radius: 6px;
+}
+
+/* 태그 선택자 중복 테스트 */
+table {
+  border-spacing: 0;
+  border-collapse: collapse;
+}
+
+.card-title {
+  font-size: 18px;
+  color: #111827;
+  padding: 12px;
+  margin-bottom: 8px;
+}
+
+// 잘못된 주석 기호 사용
+.btn-primary {
+  border: none;
+}
+
+/* 클래스 중복 정의 */
+.btn {
+  display: inline-flex;
+  align-items: center;
+}
+
+#header-nav {
+  height: 60px;
+  background-color: #0f172a;
+}
+
+#header-nav {
+  position: sticky;
+  top: 0;
+}`;
+
+        function initCodeMirror() {
+            const textarea = document.getElementById('codeEditor');
+            editor = CodeMirror.fromTextArea(textarea, {
+                mode: 'css',
+                theme: 'dracula',
+                lineNumbers: true,
+                lineWrapping: true,
+                styleActiveLine: true,
+                viewportMargin: Infinity
+            });
+
+            editor.setValue(sampleCSS);
+            
+            editor.on('change', () => {
+                updateDocInfo();
+            });
+
+            updateDocInfo();
+            runAnalysis();
+        }
+
+        function showToast(msg) {
+            const toast = document.getElementById('toastMessage');
+            const toastText = document.getElementById('toastText');
+            toastText.textContent = msg;
+            toast.classList.remove('translate-y-20', 'opacity-0');
+            setTimeout(() => {
+                toast.classList.add('translate-y-20', 'opacity-0');
+            }, 2500);
+        }
+
+        function getEditorCode() {
+            return editor ? editor.getValue() : '';
+        }
+
+        function setEditorCode(code) {
+            if (!editor) return;
+            editor.setValue(code);
+            updateDocInfo();
+        }
+
+        function updateDocInfo() {
+            const code = getEditorCode();
+            const lines = editor ? editor.lineCount() : 0;
+            document.getElementById('lineCountText').textContent = `${lines}줄`;
+            document.getElementById('charCountText').textContent = `${code.length}자`;
+        }
+
+        window.goToLine = function(lineNum) {
+            if (!editor) return;
+            const zeroBasedLine = lineNum - 1;
+            const lineCount = editor.lineCount();
+            if (zeroBasedLine < 0 || zeroBasedLine >= lineCount) return;
+
+            editor.focus();
+            editor.setCursor({ line: zeroBasedLine, ch: 0 });
+
+            const t = editor.charCoords({ line: zeroBasedLine, ch: 0 }, "local").top;
+            const middleHeight = editor.getScrollerElement().offsetHeight / 2;
+            editor.scrollTo(null, Math.max(0, t - middleHeight));
+
+            editor.addLineClass(zeroBasedLine, "background", "highlight-jump");
+            setTimeout(() => {
+                editor.removeLineClass(zeroBasedLine, "background", "highlight-jump");
+            }, 2000);
+        };
+
+        function formatCodeSnippet(rawSnippet) {
+            if (!rawSnippet) return '';
+            
+            const trimmedRaw = rawSnippet.trim();
+            if (!trimmedRaw) return '';
+
+            // 1. 단일 행으로 작성된 스타일 블록 포맷팅 처리
+            const lines = trimmedRaw.split('\n').map(l => l.trim()).filter(l => l.length > 0);
+            
+            if (lines.length === 1 && lines[0].includes('{') && lines[0].includes('}')) {
+                const line = lines[0];
+                const openIdx = line.indexOf('{');
+                const closeIdx = line.lastIndexOf('}');
+                const selector = line.slice(0, openIdx).trim();
+                const body = line.slice(openIdx + 1, closeIdx).trim();
+                
+                const props = body.split(';').map(p => p.trim()).filter(p => p.length > 0);
+                if (props.length > 0) {
+                    return `${selector} {\n` + props.map(p => `  ${p};`).join('\n') + `\n}`;
+                } else {
+                    return `${selector} { }`;
+                }
+            }
+
+            // 2. 다중 행 코드에 대한 중괄호 깊이(Indent Depth) 기반 자동 재정렬
+            let indentLevel = 0;
+            const formattedLines = [];
+
+            lines.forEach(line => {
+                // 닫는 중괄호로 시작할 경우 들여쓰기 레벨 사전 차감
+                if (line.startsWith('}')) {
+                    indentLevel = Math.max(0, indentLevel - 1);
+                }
+
+                const indentSpace = '  '.repeat(indentLevel);
+                formattedLines.push(indentSpace + line);
+
+                // 현 위치 행의 여는/닫는 중괄호 개수에 따라 다음 행 레벨 설정
+                const openBraces = (line.match(/\{/g) || []).length;
+                const closeBraces = (line.match(/\}/g) || []).length;
+
+                if (!line.startsWith('}')) {
+                    indentLevel += (openBraces - closeBraces);
+                    if (indentLevel < 0) indentLevel = 0;
+                }
+            });
+
+            return formattedLines.join('\n').trim();
+        }
+
+        function runAnalysis() {
+            const code = getEditorCode();
+            if (!code.trim()) {
+                resetDashboard();
+                return;
+            }
+
+            analysisResults = [];
+            const lines = code.split('\n');
+
+            let inComment = false;
+            let commentStartLine = 0;
+            let openBraces = 0;
+            const braceStack = [];
+            let insideBlock = false;
+
+            const selectorOccurrences = {};
+
+            for (let i = 0; i < lines.length; i++) {
+                const lineNum = i + 1;
+                const rawLine = lines[i];
+                const trimmed = rawLine.trim();
+
+                // 1. Invalid Single Line Comment Detector (//)
+                if (!inComment && trimmed.startsWith('//')) {
+                    analysisResults.push({
+                        type: 'syntax',
+                        severity: 'error',
+                        line: lineNum,
+                        title: '잘못된 주석 형식 (//)',
+                        message: 'CSS 표준 규칙에서는 // 주석을 지원하지 않습니다. /* ... */ 형식을 사용하세요.',
+                        codeSnippet: trimmed
+                    });
+                }
+
+                // 2. Multi-line Comment Tracking
+                if (!inComment && rawLine.includes('/*')) {
+                    if (!rawLine.includes('*/') || rawLine.indexOf('/*') > rawLine.indexOf('*/')) {
+                        inComment = true;
+                        commentStartLine = lineNum;
+                    }
+                } else if (inComment && rawLine.includes('*/')) {
+                    inComment = false;
+                }
+
+                const cleanLine = rawLine.replace(/\/\*[\s\S]*?\*\//g, '').trim();
+                if (!cleanLine || cleanLine.startsWith('//')) continue;
+
+                // 3. Property & Semicolon Verification
+                if (insideBlock && !cleanLine.includes('{') && !cleanLine.includes('}')) {
+                    if (!cleanLine.endsWith(';') && !cleanLine.endsWith('{') && !cleanLine.endsWith('}')) {
+                        if (cleanLine.includes(':')) {
+                            analysisResults.push({
+                                type: 'syntax',
+                                severity: 'error',
+                                line: lineNum,
+                                title: '세미콜론 누락 (Missing Semicolon)',
+                                message: '속성 선언 끝에 세미콜론(;)이 누락되었습니다.',
+                                codeSnippet: cleanLine
+                            });
+                        }
+                    }
+
+                    if (cleanLine.length > 0 && !cleanLine.includes(':') && !cleanLine.startsWith('@')) {
+                        analysisResults.push({
+                            type: 'syntax',
+                            severity: 'error',
+                            line: lineNum,
+                            title: '콜론 누락 또는 잘못된 선언',
+                            message: '속성과 속성값을 구별하는 콜론(:)이 누락되었습니다.',
+                            codeSnippet: cleanLine
+                        });
+                    }
+                }
+
+                // 4. Selector Parsing (Tag, Class, ID, etc.)
+                if (cleanLine.includes('{')) {
+                    openBraces++;
+                    braceStack.push(lineNum);
+
+                    if (openBraces === 1) {
+                        const selectorPart = cleanLine.split('{')[0].trim();
+                        if (selectorPart && !selectorPart.startsWith('@')) {
+                            const normalized = selectorPart.replace(/\s+/g, ' ');
+                            if (!selectorOccurrences[normalized]) {
+                                selectorOccurrences[normalized] = [];
+                            }
+                            selectorOccurrences[normalized].push(lineNum);
+                        }
+                    }
+                    insideBlock = true;
+                }
+
+                if (cleanLine.includes('}')) {
+                    openBraces--;
+                    braceStack.pop();
+                    if (openBraces <= 0) {
+                        insideBlock = false;
+                        if (openBraces < 0) {
+                            analysisResults.push({
+                                type: 'syntax',
+                                severity: 'error',
+                                line: lineNum,
+                                title: '불필요한 닫는 괄호 (Extra Brace)',
+                                message: '여는 중괄호({)가 없는 위치에 닫는 중괄호(})가 사용되었습니다.',
+                                codeSnippet: cleanLine
+                            });
+                            openBraces = 0;
+                        }
+                    }
+                }
+            }
+
+            if (inComment) {
+                analysisResults.push({
+                    type: 'syntax',
+                    severity: 'error',
+                    line: commentStartLine,
+                    title: '닫히지 않은 주석 (Unclosed Comment)',
+                    message: `/* 주석이 ${commentStartLine}번 줄에서 시작했지만 끝까지 닫히지 않았습니다.`,
+                    codeSnippet: lines[commentStartLine - 1] ? lines[commentStartLine - 1].trim() : ''
+                });
+            }
+
+            if (openBraces > 0) {
+                braceStack.forEach(unclosedLine => {
+                    analysisResults.push({
+                        type: 'syntax',
+                        severity: 'error',
+                        line: unclosedLine,
+                        title: '닫히지 않은 중괄호 (Unclosed Brace)',
+                        message: `이 위치의 여는 중괄호({)가 닫히지 않았습니다.`,
+                        codeSnippet: lines[unclosedLine - 1] ? lines[unclosedLine - 1].trim() : ''
+                    });
+                });
+            }
+
+            // 5. Evaluate All Selector Types (Extract Full CSS Block)
+            for (const [selector, occurrences] of Object.entries(selectorOccurrences)) {
+                const uniqueLines = [...new Set(occurrences)];
+                if (uniqueLines.length > 1) {
+                    uniqueLines.forEach(line => {
+                        let selectorType = '선택자';
+                        if (selector.startsWith('.')) selectorType = '클래스';
+                        else if (selector.startsWith('#')) selectorType = 'ID';
+                        else if (/^[a-zA-Z0-9]+$/.test(selector)) selectorType = '태그';
+
+                        // 해당 줄부터 중괄호가 닫힐 때까지의 전체 CSS 블록 추출
+                        const lineIdx = line - 1;
+                        const blockLines = [];
+                        let depth = 0;
+                        let started = false;
+
+                        for (let k = lineIdx; k < lines.length; k++) {
+                            const l = lines[k];
+                            blockLines.push(l);
+                            const opens = (l.match(/\{/g) || []).length;
+                            const closes = (l.match(/\}/g) || []).length;
+                            if (opens > 0) started = true;
+                            depth += opens - closes;
+                            if (started && depth <= 0) break;
+                            if (blockLines.length >= 30) {
+                                blockLines.push('/* ... (이하 생략) ... */');
+                                break;
+                            }
+                        }
+
+                        const rawBlock = blockLines.join('\n');
+                        const fullBlockCode = formatCodeSnippet(rawBlock);
+
+                        analysisResults.push({
+                            type: 'duplicate',
+                            severity: 'duplicate',
+                            line: line,
+                            selector: selector,
+                            title: `중복 ${selectorType} 검출: "${selector}"`,
+                            message: `${selectorType} '${selector}'이(가) 코드 내 총 ${uniqueLines.length}회 중복 정의되었습니다. (위치: ${uniqueLines.map(l => l + '줄').join(', ')})`,
+                            codeSnippet: fullBlockCode || `${selector} { }`
+                        });
+                    });
+                }
+            }
+
+            renderResultsList();
+        }
+
+        function escapeHtml(str) {
+            return str
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "&#039;");
+        }
+
+        function renderResultsList() {
+            const syntaxErrors = analysisResults.filter(r => r.type === 'syntax');
+            const duplicates = analysisResults.filter(r => r.type === 'duplicate');
+            const warnings = analysisResults.filter(r => r.type === 'warning');
+
+            const statTotal = document.getElementById('statTotal');
+            const statDuplicates = document.getElementById('statDuplicates');
+            const statSyntax = document.getElementById('statSyntax');
+            const statWarnings = document.getElementById('statWarnings');
+            const resultsList = document.getElementById('resultsList');
+            const statusInfoText = document.getElementById('statusInfoText');
+
+            statTotal.textContent = analysisResults.length;
+            statSyntax.textContent = syntaxErrors.length;
+            statDuplicates.textContent = duplicates.length;
+            statWarnings.textContent = warnings.length;
+
+            let filtered = [...analysisResults];
+            if (activeFilter === 'duplicate') filtered = duplicates;
+            else if (activeFilter === 'syntax') filtered = syntaxErrors;
+            else if (activeFilter === 'warning') filtered = warnings;
+
+            // 정렬 로직 적용
+            if (currentSort === 'selector') {
+                filtered.sort((a, b) => {
+                    if (a.selector && b.selector) {
+                        const comp = a.selector.localeCompare(b.selector);
+                        if (comp !== 0) return comp;
+                    } else if (a.selector && !b.selector) {
+                        return -1;
+                    } else if (!a.selector && b.selector) {
+                        return 1;
+                    }
+                    return a.line - b.line;
+                });
+            } else {
+                filtered.sort((a, b) => a.line - b.line);
+            }
+
+            statusInfoText.textContent = `총 ${filtered.length}개 항목 표시 중`;
+
+            if (filtered.length === 0) {
+                resultsList.innerHTML = `
+                    <div class="h-full flex flex-col items-center justify-center text-center p-6 text-emerald-400">
+                        <div class="w-14 h-14 mb-3 rounded-2xl bg-emerald-950/40 border border-emerald-800/60 flex items-center justify-center text-emerald-400 text-2xl shadow-inner">
+                            <i class="fa-solid fa-circle-check"></i>
+                        </div>
+                        <h3 class="text-sm font-semibold text-emerald-300">검사 완료! 문제가 없습니다.</h3>
+                        <p class="text-xs text-gray-400 mt-1">선택된 카테고리에 문제점이 검출되지 않았습니다.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            let html = '';
+            filtered.forEach((item) => {
+                let badgeStyle = 'bg-red-950/80 text-red-300 border-red-800/60';
+                let icon = 'fa-circle-exclamation text-red-400';
+
+                if (item.severity === 'duplicate') {
+                    badgeStyle = 'bg-purple-950/80 text-purple-300 border-purple-800/60';
+                    icon = 'fa-copy text-purple-400';
+                } else if (item.severity === 'warning') {
+                    badgeStyle = 'bg-amber-950/80 text-amber-300 border-amber-800/60';
+                    icon = 'fa-triangle-exclamation text-amber-400';
+                }
+
+                html += `
+                    <div class="bg-gray-950 border border-gray-800 hover:border-gray-700 rounded-xl p-3 transition flex flex-col gap-2 shadow-sm">
+                        <div class="flex items-start justify-between gap-2">
+                            <div class="flex items-center gap-2">
+                                <i class="fa-solid ${icon} text-xs"></i>
+                                <span class="text-xs font-semibold text-gray-200">${escapeHtml(item.title)}</span>
+                            </div>
+                            
+                            <button type="button" onclick="window.goToLine(${item.line})" class="px-2.5 py-1 rounded-md bg-indigo-600/20 hover:bg-indigo-600 text-indigo-300 hover:text-white text-[11px] font-mono transition border border-indigo-500/30 flex items-center gap-1.5 shrink-0">
+                                <i class="fa-solid fa-location-crosshairs text-[10px]"></i>
+                                <span>${item.line}줄 이동</span>
+                            </button>
+                        </div>
+
+                        <p class="text-xs text-gray-400 leading-relaxed">${escapeHtml(item.message)}</p>
+
+                        ${item.codeSnippet ? `<pre class="w-full mt-1 bg-gray-900 p-2.5 rounded-lg border border-gray-800 text-[11px] font-mono text-indigo-200 overflow-x-auto whitespace-pre-wrap break-all max-h-52 leading-relaxed"><code>${escapeHtml(item.codeSnippet)}</code></pre>` : ''}
+                    </div>
+                `;
+            });
+
+            resultsList.innerHTML = html;
+        }
+
+        function resetDashboard() {
+            document.getElementById('statTotal').textContent = '0';
+            document.getElementById('statDuplicates').textContent = '0';
+            document.getElementById('statSyntax').textContent = '0';
+            document.getElementById('statWarnings').textContent = '0';
+            document.getElementById('statusInfoText').textContent = '검사 준비됨';
+            analysisResults = [];
+            document.getElementById('resultsList').innerHTML = `
+                <div id="emptyState" class="h-full flex flex-col items-center justify-center text-center p-6 text-gray-500">
+                    <div class="w-14 h-14 mb-3 rounded-2xl bg-gray-950 border border-gray-800 flex items-center justify-center text-indigo-400 text-2xl shadow-inner">
+                        <i class="fa-solid fa-list-check"></i>
+                    </div>
+                    <h3 class="text-sm font-semibold text-gray-300">CSS 검사를 실행하세요</h3>
+                    <p class="text-xs text-gray-400 mt-1 max-w-xs leading-relaxed">
+                        좌측 영역에 코드를 작성하시거나 파일 업로드/샘플 버튼을 누르시면 중복 선택자와 문법 오류를 정밀 분석합니다.
+                    </p>
+                </div>
+            `;
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            initCodeMirror();
+
+            const fileInput = document.getElementById('fileInput');
+            const analyzeBtn = document.getElementById('analyzeBtn');
+            const loadSampleBtn = document.getElementById('loadSampleBtn');
+            const clearBtn = document.getElementById('clearBtn');
+            const copyBtn = document.getElementById('copyBtn');
+            const sortSelect = document.getElementById('sortSelect');
+            const dropZoneOverlay = document.getElementById('dropZoneOverlay');
+
+            const tabAll = document.getElementById('tabAll');
+            const tabDuplicates = document.getElementById('tabDuplicates');
+            const tabSyntax = document.getElementById('tabSyntax');
+            const tabWarnings = document.getElementById('tabWarnings');
+
+            // Drag and Drop
+            const hostContainer = document.getElementById('codeEditor').parentElement.parentElement;
+            ['dragenter', 'dragover'].forEach(evt => {
+                hostContainer.addEventListener(evt, (e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    dropZoneOverlay.classList.remove('opacity-0', 'pointer-events-none');
+                    dropZoneOverlay.classList.add('opacity-100');
+                });
+            });
+
+            ['dragleave', 'drop'].forEach(evt => {
+                hostContainer.addEventListener(evt, (e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    dropZoneOverlay.classList.remove('opacity-100');
+                    dropZoneOverlay.classList.add('opacity-0', 'pointer-events-none');
+                });
+            });
+
+            hostContainer.addEventListener('drop', (e) => {
+                const files = e.dataTransfer.files;
+                if (files && files.length > 0) {
+                    const file = files[0];
+                    const reader = new FileReader();
+                    reader.onload = (res) => {
+                        setEditorCode(res.target.result);
+                        runAnalysis();
+                        showToast(`${file.name} 업로드 완료`);
+                    };
+                    reader.readAsText(file);
+                }
+            });
+
+            fileInput.addEventListener('change', (e) => {
+                const file = e.target.files[0];
+                if (file) {
+                    const reader = new FileReader();
+                    reader.onload = (res) => {
+                        setEditorCode(res.target.result);
+                        runAnalysis();
+                        showToast(`${file.name} 업로드 완료`);
+                    };
+                    reader.readAsText(file);
+                }
+            });
+
+            loadSampleBtn.addEventListener('click', () => {
+                setEditorCode(sampleCSS);
+                runAnalysis();
+                showToast('샘플 코드가 로드되었습니다.');
+            });
+
+            clearBtn.addEventListener('click', () => {
+                setEditorCode('');
+                resetDashboard();
+                showToast('에디터가 초기화되었습니다.');
+            });
+
+            copyBtn.addEventListener('click', () => {
+                const code = getEditorCode();
+                if (!code) return;
+                const textarea = document.createElement('textarea');
+                textarea.value = code;
+                document.body.appendChild(textarea);
+                textarea.select();
+                document.execCommand('copy');
+                document.body.removeChild(textarea);
+                showToast('CSS 코드가 클립보드에 복사되었습니다.');
+            });
+
+            analyzeBtn.addEventListener('click', () => {
+                runAnalysis();
+                showToast('검사가 완료되었습니다.');
+            });
+
+            sortSelect.addEventListener('change', (e) => {
+                currentSort = e.target.value;
+                renderResultsList();
+            });
+
+            [tabAll, tabDuplicates, tabSyntax, tabWarnings].forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    document.querySelectorAll('.tab-btn').forEach(b => {
+                        b.classList.remove('bg-indigo-600', 'text-white');
+                        b.classList.add('text-gray-400');
+                    });
+                    e.target.classList.add('bg-indigo-600', 'text-white');
+                    e.target.classList.remove('text-gray-400');
+
+                    if (e.target === tabAll) activeFilter = 'all';
+                    else if (e.target === tabDuplicates) activeFilter = 'duplicate';
+                    else if (e.target === tabSyntax) activeFilter = 'syntax';
+                    else if (e.target === tabWarnings) activeFilter = 'warning';
+
+                    renderResultsList();
+                });
+            });
+        });
+    </script>
+</body>
+</html>
