@@ -7,6 +7,7 @@
 3. 메모 계산기(calcNote) https://nerworks.github.io/html-tools/calcnote.html
 4. 문자열 변환 https://nerworks.github.io/html-tools/string_formatter.html
 5. 유니코드 변환 https://nerworks.github.io/html-tools/unicode_converter.html
+6. CSS 문법 및 중복 선택자 검사기 https://nerworks.github.io/html-tools/css_inspector.html
 
 ## 이용 안내
 - 모든 도구 및 프로그램은 무료로 제공됩니다.
