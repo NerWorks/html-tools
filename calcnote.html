@@ -43,6 +43,37 @@ body{word-break:keep-all}
 .notice ul{margin:0;padding:16px 20px 18px 39px;color:var(--muted)}
 .notice li+li{margin-top:7px}
 @media(max-width:720px){.download{padding:12px}.download-area{padding:16px 10px}.notice h2{padding:12px}.notice ul{padding:12px 14px 14px 31px}}
+
+/* calcNote interactive preview */
+.demo-panel{margin-bottom:18px}
+.demo-heading{padding:15px 19px;border-bottom:1px solid var(--line)}
+.demo-heading h2{font-size:16px;font-weight:700;margin:0 0 3px}
+.demo-heading p{margin:0;color:var(--muted);font-size:12px}
+.demo-body{padding:16px 19px 19px}
+.calc-window{--calc-bg:#1e1e1e;--calc-border:#414141;--calc-line:26px;background:var(--calc-bg);color:#d4d4d4;border:1px solid #303030;border-radius:9px;overflow:hidden;color-scheme:dark}
+.calc-titlebar{height:29px;position:relative;display:flex;align-items:center;justify-content:center;background:#252525;border-bottom:1px solid #111;color:#969696;font-size:12px;font-weight:700}
+.calc-dots{position:absolute;left:10px;display:flex;gap:7px;align-items:center}
+.calc-dots i{width:10px;height:10px;border-radius:50%;background:#ff6058}.calc-dots i:nth-child(2){background:#ffbd2e}.calc-dots i:nth-child(3){background:#28c840}
+.calc-tabbar{height:36px;display:flex;align-items:end;padding:0 10px;border-bottom:1px solid var(--calc-border)}
+.calc-tab{height:30px;min-width:105px;display:flex;align-items:center;padding:0 11px;border:1px solid #555;border-bottom:0;border-radius:6px 6px 0 0;background:var(--calc-bg);font-size:12px;color:#e1e1e1;font-weight:600;position:relative;bottom:-1px}
+.calc-workspace{display:grid;grid-template-columns:34px minmax(0,1fr) minmax(100px,27%);height:300px;font:16px/var(--calc-line) ui-monospace,SFMono-Regular,Consolas,"Liberation Mono",monospace;font-variant-numeric:tabular-nums;word-break:normal;position:relative}
+.calc-gutter,.calc-results,.calc-editor{position:relative;min-width:0;overflow:hidden}
+.calc-gutter{color:#777;text-align:right;padding-right:8px;user-select:none}
+.calc-results{border-left:1px solid var(--calc-border);text-align:right;color:#a9cf8a;padding:0 10px}
+.calc-lines{position:relative;top:0;padding-top:9px;white-space:pre}
+.calc-lines>div{height:var(--calc-line);overflow:hidden;text-overflow:ellipsis}
+.calc-lines .calc-error{color:#e6a095;font-size:13px}
+.calc-editor textarea,.calc-highlight{position:absolute;inset:0;margin:0;padding:9px 8px 12px 0;border:0;border-radius:0;font:inherit;letter-spacing:inherit;line-height:inherit;tab-size:4;white-space:pre;text-align:left;word-break:normal;overflow-wrap:normal}
+.calc-editor textarea{width:100%;height:100%;resize:none;overflow:auto;background:transparent;color:#d4d4d4;caret-color:#e6e6e6;outline:none;z-index:1}
+.calc-editor textarea:focus,.calc-editor textarea:focus-visible{outline:none;box-shadow:none}
+.calc-editor textarea::selection{background:#45648480;color:#fff}
+.calc-highlight{pointer-events:none;overflow:hidden;color:#d4d4d4}
+.calc-highlight pre{font:inherit;line-height:inherit;margin:0;white-space:pre;tab-size:4;letter-spacing:inherit;width:max-content;min-width:100%}
+.calc-window.enhanced textarea{color:transparent;-webkit-text-fill-color:transparent}
+.calc-num{color:#d6a373}.calc-var{color:#8cb8e7}.calc-op{color:#c795cf}
+.calc-footer{min-height:30px;display:flex;justify-content:flex-end;align-items:center;gap:9px;padding:0 11px 5px;color:#6ab9c7;font:600 15px/24px ui-monospace,SFMono-Regular,Consolas,monospace}
+.calc-footer span{font:11px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#8a9296}
+@media(max-width:720px){.demo-heading{padding:12px}.demo-body{padding:12px}.calc-workspace{grid-template-columns:29px minmax(0,1fr) minmax(72px,30%);font-size:14px;height:280px}.calc-results{padding:0 6px}}
     </style>
 </head>
 <body>
@@ -57,6 +88,29 @@ body{word-break:keep-all}
             <div class="intro">
                 <p class="description">메모하듯 숫자와 수식을 입력하면 계산 결과를 바로 확인할 수 있는 계산 노트 프로그램입니다. 왼쪽에 입력한 내용은 위에서 아래 순서로 계산되며, 오른쪽에 결과가 자동으로 표시됩니다.</p>
             </div>
+            <section class="panel demo-panel" aria-labelledby="calc-demo-title">
+                <div class="demo-heading">
+                    <h2 id="calc-demo-title">calcNote 체험하기</h2>
+                    <p>왼쪽에 숫자, 수식 또는 변수(a = 1)를 입력하면 오른쪽에 결과가 실시간으로 표시됩니다. 사칙연산(+, -, *, /)과 괄호를 사용할 수 있습니다.</p>
+                </div>
+                <div class="demo-body">
+                    <div class="calc-window" id="calcWindow">
+                        <div class="calc-titlebar"><span class="calc-dots" aria-hidden="true"><i></i><i></i><i></i></span>calcNote</div>
+                        <div class="calc-tabbar"><div class="calc-tab">탭 1</div></div>
+                        <div class="calc-workspace">
+                            <div class="calc-gutter" aria-hidden="true"><div class="calc-lines" id="calcNumbers"></div></div>
+                            <div class="calc-editor">
+                                <div class="calc-highlight" aria-hidden="true"><pre id="calcHighlight"></pre></div>
+                                <textarea id="calcInput" aria-label="계산 노트 입력" spellcheck="false" autocapitalize="off" autocomplete="off" wrap="off">a=1
+b=2
+a-2</textarea>
+                            </div>
+                            <div class="calc-results" role="region" aria-label="계산 결과"><div class="calc-lines" id="calcResults"></div></div>
+                        </div>
+                        <div class="calc-footer"><span>합계</span><output id="calcTotal" for="calcInput"></output></div>
+                    </div>
+                </div>
+            </section>
             <section class="download panel" aria-label="프로그램 다운로드">
                 <p class="version">v1.1.0 · Windows 64비트</p>
                 <div class="download-area">
@@ -78,5 +132,99 @@ body{word-break:keep-all}
             </section>
         </article>
     </main>
+    <script>
+    (() => {
+        'use strict';
+        const input = document.getElementById('calcInput');
+        const numbers = document.getElementById('calcNumbers');
+        const results = document.getElementById('calcResults');
+        const highlight = document.getElementById('calcHighlight');
+        const total = document.getElementById('calcTotal');
+        const numberPattern = /(?:\d+(?:\.\d*)?|\.\d+)/y;
+        const namePattern = /[A-Za-z_][A-Za-z0-9_]*/y;
+        function evaluate(line, variables) {
+            let pos = 0, depth = 0;
+            function skip() { while (pos < line.length && /\s/.test(line[pos])) pos++; }
+            function take(c) { skip(); if (line[pos] === c) { pos++; return true; } return false; }
+            function match(re) { skip(); re.lastIndex = pos; const m = re.exec(line); if (!m) return null; pos = re.lastIndex; return m[0]; }
+            function finite(n) { if (!Number.isFinite(n)) throw new Error('계산 범위를 초과했습니다.'); return n; }
+            function atom() {
+                if (++depth > 120) throw new Error('수식이 너무 복잡합니다.');
+                try {
+                    if (take('+')) return atom();
+                    if (take('-')) return -atom();
+                    if (take('(')) { const n = sum(); if (!take(')')) throw new Error('괄호를 닫아 주세요.'); return n; }
+                    const num = match(numberPattern); if (num !== null) return finite(Number(num));
+                    const name = match(namePattern);
+                    if (name !== null) { if (!variables.has(name)) throw new Error('정의되지 않은 변수: ' + name); return variables.get(name); }
+                    throw new Error('숫자 또는 변수가 필요합니다.');
+                } finally { depth--; }
+            }
+            function product() {
+                let n = atom();
+                while (true) {
+                    if (take('*')) n = finite(n * atom());
+                    else if (take('/')) { const d = atom(); if (d === 0) throw new Error('0으로 나눌 수 없습니다.'); n = finite(n / d); }
+                    else return n;
+                }
+            }
+            function sum() {
+                let n = product();
+                while (true) {
+                    if (take('+')) n = finite(n + product());
+                    else if (take('-')) n = finite(n - product());
+                    else return n;
+                }
+            }
+            const assignment = /^\s*([A-Za-z_][A-Za-z0-9_]*)\s*=/.exec(line);
+            if (assignment) pos = assignment[0].length;
+            const value = finite(sum());
+            skip(); if (pos !== line.length) throw new Error('지원하지 않는 문자 또는 잘못된 수식입니다.');
+            if (assignment) variables.set(assignment[1], value);
+            return value;
+        }
+        function format(n) { return String(Number(n.toPrecision(12))); }
+        function addRow(parent, text, error) {
+            const row = document.createElement('div');
+            row.textContent = text;
+            if (error) { row.className = 'calc-error'; row.title = error; row.setAttribute('aria-label', error); }
+            else if (text) row.title = text;
+            parent.appendChild(row);
+        }
+        function paint(source) {
+            const parts = source.match(/(?:\d+(?:\.\d*)?|\.\d+)|[A-Za-z_][A-Za-z0-9_]*|[+\-*/=()]|[^]/g) || [];
+            const fragment = document.createDocumentFragment();
+            for (const part of parts) {
+                const cls = /^[A-Za-z_]/.test(part) ? 'calc-var' : /^(?:\d|\.\d)/.test(part) ? 'calc-num' : /^[+\-*/=()]$/.test(part) ? 'calc-op' : '';
+                if (!cls) fragment.appendChild(document.createTextNode(part));
+                else { const span = document.createElement('span'); span.className = cls; span.textContent = part; fragment.appendChild(span); }
+            }
+            highlight.replaceChildren(fragment);
+        }
+        function syncScroll() {
+            const y = input.scrollTop;
+            numbers.style.transform = results.style.transform = `translateY(${-y}px)`;
+            highlight.style.transform = `translate(${-input.scrollLeft}px, ${-y}px)`;
+        }
+        function render() {
+            const variables = new Map();
+            const source = input.value;
+            let sum = 0;
+            numbers.replaceChildren(); results.replaceChildren();
+            source.split('\n').forEach((line, i) => {
+                addRow(numbers, String(i + 1));
+                if (!line.trim()) { addRow(results, ''); return; }
+                try { const n = evaluate(line, variables); sum += n; addRow(results, format(n)); }
+                catch (e) { addRow(results, '오류', e.message); }
+            });
+            total.value = Number.isFinite(sum) ? format(sum) : '—';
+            paint(source); syncScroll();
+        }
+        input.addEventListener('input', render);
+        input.addEventListener('scroll', syncScroll);
+        render();
+        document.getElementById('calcWindow').classList.add('enhanced');
+    })();
+    </script>
 </body>
 </html>
